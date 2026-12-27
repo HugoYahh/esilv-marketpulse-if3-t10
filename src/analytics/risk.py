@@ -27,7 +27,8 @@ def sharpe_ratio(
     if len(returns) < 2:
         return None
     volatility = returns.std() * math.sqrt(periods_per_year)
-    if volatility == 0 or math.isnan(volatility):
+    # Rounding can leave a tiny non-zero volatility when returns are constant.
+    if math.isnan(volatility) or math.isclose(volatility, 0, abs_tol=1e-12):
         return None
     annual_return = returns.mean() * periods_per_year
     return float((annual_return - risk_free_rate) / volatility)
