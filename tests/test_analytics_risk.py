@@ -34,3 +34,17 @@ def test_sharpe_ratio_value():
 
     # Mean 0.01, standard deviation 0.011547: 0.01 * 252 / (0.011547 * sqrt(252))
     assert sharpe_ratio(returns, risk_free_rate=0.0) == pytest.approx(13.75, abs=0.01)
+
+
+@pytest.mark.parametrize("value", [0.1, 0.01, -0.02, 0.0])
+def test_sharpe_is_none_for_constant_returns(value):
+    returns = pd.Series([value, value, value])
+
+    assert sharpe_ratio(returns) is None
+
+
+def test_sharpe_is_none_for_prices_growing_at_a_constant_rate():
+    prices = pd.Series([100.0, 110.0, 121.0, 133.1])
+    returns = prices.pct_change(fill_method=None).iloc[1:]
+
+    assert sharpe_ratio(returns) is None
