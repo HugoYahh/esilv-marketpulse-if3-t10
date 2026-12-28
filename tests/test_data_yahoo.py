@@ -75,3 +75,23 @@ def test_empty_series_raises(monkeypatch):
 
     with pytest.raises(DataUnavailableError, match="MC"):
         yahoo.fetch_yahoo_prices()
+
+
+def test_duplicate_dates_are_merged(monkeypatch):
+    def duplicate_day(tickers, **kwargs):
+        raw = fake_download(tickers, **kwargs)
+        late = raw.iloc[[1]].copy()
+        late.index = pd.to_datetime(["2026-01-05 16:30"])
+        late[("Close", "TTE.PA")] = 62.0
+        late[("Close", "MC.PA")] = float("nan")
+        return pd.concat([late, raw])
+
+    monkeypatch.setattr(yahoo.yf, "download", duplicate_day)
+
+    prices = yahoo.fetch_yahoo_prices()
+
+    assert prices.index.is_unique
+    assert len(prices) == 2
+    assert prices.index.is_monotonic_increasing
+    assert prices.loc["2026-01-05", "TTE"] == 62.0
+    assert prices.loc["2026-01-05", "MC"] == 700.0
