@@ -1,4 +1,4 @@
-"""Yahoo Finance provider: downloads daily closes for every configured series."""
+"""Yahoo Finance price data."""
 
 import pandas as pd
 import yfinance as yf
@@ -8,15 +8,17 @@ from src.data.errors import DataUnavailableError
 
 
 def fetch_yahoo_prices(lookback=config.LOOKBACK, interval=config.INTERVAL):
-    """Return one column of closes per canonical ticker, indexed by date."""
-    yahoo_to_canonical = {asset["yahoo"]: asset["ticker"] for asset in config.all_assets()}
+    """Download closing prices for each ticker."""
+    ticker_map = {}
+    for asset in config.all_assets():
+        ticker_map[asset["yahoo"]] = asset["ticker"]
 
     try:
         raw = yf.download(
-            list(yahoo_to_canonical),
+            list(ticker_map),
             period=lookback,
             interval=interval,
-            auto_adjust=False,  # Match the CAC 40 price index, excluding dividends.
+            auto_adjust=False,  # Exclude dividends.
             progress=False,
         )
     except Exception as error:
@@ -26,19 +28,20 @@ def fetch_yahoo_prices(lookback=config.LOOKBACK, interval=config.INTERVAL):
         raise DataUnavailableError("Yahoo Finance returned no data.")
 
     try:
-        closes = raw["Close"].rename(columns=yahoo_to_canonical)
+        closes = raw["Close"].rename(columns=ticker_map)
     except KeyError as error:
         raise DataUnavailableError("Yahoo Finance returned no close prices.") from error
 
-    missing = [
-        ticker
-        for ticker in config.all_tickers()
-        if ticker not in closes.columns or closes[ticker].isna().all()
-    ]
+    tickers = config.all_tickers()
+    missing = []
+    for ticker in tickers:
+        if ticker not in closes.columns or closes[ticker].isna().all():
+            missing.append(ticker)
+
     if missing:
         raise DataUnavailableError(f"Yahoo Finance returned no data for: {', '.join(missing)}")
 
-    prices = closes[config.all_tickers()].astype(float)
+    prices = closes[tickers].astype(float)
     prices.index = pd.to_datetime(prices.index).tz_localize(None).normalize()
     prices.index.name = "date"
     prices.columns.name = None
