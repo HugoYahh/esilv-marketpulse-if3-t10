@@ -42,7 +42,9 @@ def fetch_yahoo_prices(lookback=config.LOOKBACK, interval=config.INTERVAL):
         raise DataUnavailableError(f"Yahoo Finance returned no data for: {', '.join(missing)}")
 
     prices = closes[tickers].astype(float)
-    prices.index = pd.to_datetime(prices.index).tz_localize(None).normalize()
+    prices.index = pd.to_datetime(prices.index).tz_localize(None)
+    prices = prices.sort_index(kind="stable")
+    prices.index = prices.index.normalize()
     prices.index.name = "date"
     prices.columns.name = None
-    return prices.sort_index()
+    return prices.groupby(level="date").last()
