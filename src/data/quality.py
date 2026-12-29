@@ -4,6 +4,7 @@ MAX_GAP_DAYS = 5
 
 
 def check_prices(prices):
+    """Return a list of warnings about the quality of the prices."""
     if prices.empty:
         return ["No price data."]
 
