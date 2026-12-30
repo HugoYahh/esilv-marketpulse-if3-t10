@@ -3,12 +3,13 @@
 import time
 
 import pandas as pd
+from dash import Dash, Input, Output
 
 from src import config
 from src.analytics.snapshot import NotEnoughDataError, build_snapshot
 from src.app.components import kpi_cards, warning_banner
 from src.app.figures import comparison_figure
-from src.app.layout import PERIODS, REFRESH_MINUTES
+from src.app.layout import PERIODS, REFRESH_MINUTES, build_layout
 from src.data.loader import DataUnavailableError, load_prices
 from src.data.quality import check_prices
 
@@ -78,3 +79,28 @@ def render(period, metric):
 
     messages += snapshot["warnings"]
     return info, warning_banner(messages), comparison_figure(snapshot, metric), kpi_cards(snapshot)
+
+
+app = Dash(__name__, title="MarketPulse")
+app.layout = build_layout()
+
+
+@app.callback(
+    Output("data-info", "children"),
+    Output("warnings", "children"),
+    Output("comparison-chart", "figure"),
+    Output("kpi-cards", "children"),
+    Input("period", "value"),
+    Input("metric", "value"),
+    Input("refresh", "n_intervals"),
+)
+def update_dashboard(period, metric, _n_intervals):
+    return render(period, metric)
+
+
+def main():
+    app.run(debug=False)
+
+
+if __name__ == "__main__":
+    main()
