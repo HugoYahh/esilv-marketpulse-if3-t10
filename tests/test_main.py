@@ -1,3 +1,5 @@
+import pytest
+
 from src import main as cli
 
 
@@ -32,3 +34,12 @@ def test_format_kpi():
     assert cli.format_kpi(3.14159, " %") == "+3.14 %"
     assert cli.format_kpi(-2, " pts") == "-2.00 pts"
     assert cli.format_kpi(None, " %") == "n/a"
+
+
+@pytest.mark.parametrize("price", [0.0, -1.0, float("inf")])
+def test_main_rejects_invalid_prices(monkeypatch, capsys, sample_prices, price):
+    sample_prices.iloc[0, 0] = price
+    monkeypatch.setattr(cli, "load_prices", lambda source: sample_prices)
+
+    assert cli.main() == 1
+    assert "invalid prices" in capsys.readouterr().out

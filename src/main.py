@@ -34,7 +34,10 @@ def print_summary(snapshot):
 
 def main():
     try:
-        snapshot = build_snapshot(load_prices(config.DATA_SOURCE))
+        prices = load_prices(config.DATA_SOURCE)
+        if (prices <= 0).any().any() or prices.isin([float("inf")]).any().any():
+            raise DataUnavailableError("the source returned invalid prices.")
+        snapshot = build_snapshot(prices)
     except (DataUnavailableError, NotEnoughDataError) as error:
         print(f"Data unavailable ({config.DATA_SOURCE}): {error}")
         print("Tip: MARKETPULSE_SOURCE=sample python -m src.main")
