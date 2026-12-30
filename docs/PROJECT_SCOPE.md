@@ -1,7 +1,6 @@
 # Project scope - MarketPulse The Lebanese
 
-Status: pending instructor approval - version of 2026-12-20
-
+Status: final version, 2026-12-30. Scope and tickers chosen by the team.
 ## 1. Team
 
 - Hugo Clauzon (@HugoYahh), lead: foundations, CI, integration
