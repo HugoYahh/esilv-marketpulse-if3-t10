@@ -17,7 +17,7 @@ For a demo without internet, use:
 MARKETPULSE_SOURCE=sample python -m src.app.dashboard
 ```
 
-The Bloomberg approved sample can also be selected with `MARKETPULSE_SOURCE=bloomberg`. Once the launch scripts are available, `./scripts/run.sh` can be used to start the app too.
+The Bloomberg approved sample can also be selected with `MARKETPULSE_SOURCE=bloomberg`. You can also start the app with `./scripts/run.sh`.
 
 ![Dashboard running in SAMPLE mode](img/dashboard.png)
 
